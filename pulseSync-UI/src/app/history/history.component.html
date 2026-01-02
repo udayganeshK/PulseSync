@@ -1,0 +1,100 @@
+<div class="history-container">
+  <div class="history-header">
+    <div class="header-content">
+      <h1>📜 Event History</h1>
+      <p class="subtitle">All archived events ({{ totalElements() }} total)</p>
+    </div>
+    
+    <div class="search-bar">
+      <input 
+        type="text" 
+        placeholder="🔍 Filter by source..." 
+        [value]="searchSource()"
+        (input)="onSearchChange($any($event.target).value)"
+        class="search-input"
+      />
+    </div>
+  </div>
+
+  @if (archivedEvents().length === 0) {
+    <div class="empty-state">
+      <div class="empty-icon">🗂️</div>
+      <p>{{ searchSource() ? 'No events found matching "' + searchSource() + '"' : 'No archived events yet' }}</p>
+    </div>
+  } @else {
+    <div class="table-wrapper">
+      <table class="history-table">
+        <thead>
+          <tr>
+            <th>Source</th>
+            <th>Status</th>
+            <th>Description</th>
+            <th>Original Timestamp</th>
+            <th>Archived At</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (event of archivedEvents(); track event.id) {
+            <tr>
+              <td class="source-cell">{{ event.source }}</td>
+              <td>
+                <span class="status-badge" [class]="'status-' + event.status.toLowerCase()">
+                  {{ event.status }}
+                </span>
+              </td>
+              <td class="description-cell">{{ event.description }}</td>
+              <td class="timestamp-cell">{{ event.timestamp | date:'medium' }}</td>
+              <td class="timestamp-cell archived">{{ event.archivedAt | date:'medium' }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    
+    <!-- Pagination Controls -->
+    @if (totalPages() > 1) {
+      <div class="pagination">
+        <button 
+          class="page-btn" 
+          [disabled]="currentPage() === 0"
+          (click)="previousPage()">
+          ← Previous
+        </button>
+        
+        <div class="page-numbers">
+          @if (currentPage() > 2) {
+            <button class="page-number" (click)="goToPage(0)">1</button>
+            @if (currentPage() > 3) {
+              <span class="ellipsis">...</span>
+            }
+          }
+          
+          @for (page of pageNumbers; track page) {
+            <button 
+              class="page-number"
+              [class.active]="page === currentPage()"
+              (click)="goToPage(page)">
+              {{ page + 1 }}
+            </button>
+          }
+          
+          @if (currentPage() < totalPages() - 3) {
+            @if (currentPage() < totalPages() - 4) {
+              <span class="ellipsis">...</span>
+            }
+            <button class="page-number" (click)="goToPage(totalPages() - 1)">
+              {{ totalPages() }}
+            </button>
+          }
+        </div>
+        
+        <button 
+          class="page-btn" 
+          [disabled]="currentPage() === totalPages() - 1"
+          (click)="nextPage()">
+          Next →
+        </button>
+      </div>
+    }
+  }
+</div>

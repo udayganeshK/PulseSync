@@ -1,0 +1,40 @@
+<div class="dashboard">
+  <!-- Success Message Banner -->
+  @if (successMessage()) {
+    <div class="success-banner">
+      <span class="banner-message">{{ successMessage() }}</span>
+    </div>
+  }
+
+  <!-- Critical Alert Banner: Only renders when critical events exist -->
+  @if (hasCriticalEvents()) {
+    <div class="critical-banner">
+      <span class="banner-icon">⚠️</span>
+      <span class="banner-message">CRITICAL SYSTEM ALERT: Immediate attention required!</span>
+      <span class="banner-icon">⚠️</span>
+    </div>
+  }
+
+  <h1>PulseSync Dashboard</h1>
+  <div class="events-container">
+    @for (event of events(); track event.id) {
+      <div class="event-card" [class]="'status-' + event.status?.toLowerCase()">
+        <div class="event-header">
+          <span class="source">{{ event.source }}</span>
+          <span class="status">{{ event.status }}</span>
+        </div>
+        <p class="description">{{ event.description }}</p>
+        <span class="timestamp">{{ event.timestamp | date:'short' }}</span>
+      </div>
+    } @empty {
+      <p class="no-events">No system events to display</p>
+    }
+  </div>
+</div>
+
+<div class="dashboard-header">
+  <button (click)="refresh()" class="refresh-btn">🔄 Sync Now</button>
+  <button (click)="clearAll()" class="clear-btn" [disabled]="events().length === 0">
+    🗑️ Clear All
+  </button>
+</div>
